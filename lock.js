@@ -46,8 +46,12 @@
           await show(b64(saved.k), saved.t); return; } catch (e) { localStorage.removeItem(LS); }
   }
   gate.hidden = false; inp.focus();
+  let ime = false;                          // 中文輸入法選字時按的 Enter 不算送出
+  inp.addEventListener('compositionstart', () => ime = true);
+  inp.addEventListener('compositionend', () => setTimeout(() => ime = false, 80));
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229 || ime)) e.preventDefault(); });
   form.addEventListener('submit', async e => {
-    e.preventDefault(); err.textContent = ''; btn.disabled = true; btn.textContent = '解鎖中…';
+    e.preventDefault(); if (ime) return; err.textContent = ''; btn.disabled = true; btn.textContent = '解鎖中…';
     const pw = inp.value;
     try {
       const raw = await derive(pw);
